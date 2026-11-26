@@ -92,7 +92,7 @@ public class RestaurantServiceImpl implements RestaurantService {
         public RestaurantResponse getRestaurantById(Long id) {
 
                 Restaurant restaurant =
-                        restaurantRepository.findById(id)
+                        restaurantRepository.findByIdAndActiveTrue(id)
                                 .orElseThrow(() ->
                                         new RestaurantNotFoundException(id)
                                 );
@@ -122,11 +122,11 @@ public class RestaurantServiceImpl implements RestaurantService {
 
         if (search == null || search.isBlank()) {
                 restaurantPage =
-                        restaurantRepository.findAll(pageable);
+                        restaurantRepository.findByActiveTrue(pageable);
         } else {
                 restaurantPage =
                         restaurantRepository
-                                .findByNameContainingIgnoreCase(
+                                .findByActiveTrueAndNameContainingIgnoreCase(
                                         search.trim(),
                                         pageable
                                 );
@@ -157,7 +157,7 @@ public class RestaurantServiceImpl implements RestaurantService {
                 User currentUser = getCurrentUser();
 
                 Restaurant restaurant =
-                        restaurantRepository.findByIdAndOwnerId(
+                        restaurantRepository.findByIdAndOwnerIdAndActiveTrue(
                                 id,
                                 currentUser.getId()
                 )
@@ -203,7 +203,9 @@ public class RestaurantServiceImpl implements RestaurantService {
                         new RestaurantNotFoundException(id)
                 );
 
-                restaurantRepository.delete(restaurant);
+                restaurant.setActive(false);
+
+                restaurantRepository.save(restaurant);
         }    
 
         private User getCurrentUser() {

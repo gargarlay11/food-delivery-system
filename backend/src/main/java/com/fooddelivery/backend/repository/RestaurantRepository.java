@@ -1,3 +1,4 @@
+
 package com.fooddelivery.backend.repository;
 
 import com.fooddelivery.backend.entity.Restaurant;
@@ -10,21 +11,33 @@ import java.util.Optional;
 public interface RestaurantRepository extends JpaRepository<Restaurant, Long> {
 
     Optional<Restaurant> findByEmail(String email);
+    
+    // Get active restaurant by ID
+    Optional<Restaurant> findByIdAndActiveTrue(Long id);
 
     boolean existsByEmail(String email);
 
-    Page<Restaurant> findByNameContainingIgnoreCase(
+    // Get active restaurants only
+    Page<Restaurant> findByActiveTrue(Pageable pageable);
+
+    // Search active restaurants only
+    Page<Restaurant> findByActiveTrueAndNameContainingIgnoreCase(
             String name,
             Pageable pageable
-    );  
-    
+    );
+
     Optional<Restaurant> findByIdAndOwnerId(
-        Long restaurantId,
-        Long ownerId
+            Long restaurantId,
+            Long ownerId
     );
 
     boolean existsByIdAndOwnerId(
             Long restaurantId,
             Long ownerId
+    );
+
+    Optional<Restaurant> findByIdAndOwnerIdAndActiveTrue(
+        Long restaurantId,
+        Long ownerId
     );
 }
