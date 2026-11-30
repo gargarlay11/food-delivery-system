@@ -1,0 +1,39 @@
+
+@baseUrl = http://localhost:8080
+@driverToken = YOUR_DRIVER_JWT_TOKEN
+
+### Driver Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "driver@example.com",
+  "password": "NewPassword@123"
+}
+
+### 1. Create Driver Profile
+POST {{baseUrl}}/api/drivers/profile
+Authorization: Bearer {{driverToken}}
+Content-Type: application/json
+
+{
+  "phoneNumber": "0971234567",
+  "vehicleType": "Motorcycle",
+  "vehiclePlate": "กข1234"
+}
+
+### 2. Get My Driver Profile
+GET {{baseUrl}}/api/drivers/profile
+Authorization: Bearer {{driverToken}}
+
+### 3. Set Driver Online
+PATCH {{baseUrl}}/api/drivers/availability?status=ONLINE
+Authorization: Bearer {{driverToken}}
+
+### 4. Set Driver Offline
+PATCH {{baseUrl}}/api/drivers/availability?status=OFFLINE
+Authorization: Bearer {{driverToken}}
+
+### 5. Try to Set Driver Busy (Should Fail)
+PATCH {{baseUrl}}/api/drivers/availability?status=BUSY
+Authorization: Bearer {{driverToken}}
