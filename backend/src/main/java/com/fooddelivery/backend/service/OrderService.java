@@ -28,5 +28,11 @@ public interface OrderService {
         OrderStatus newStatus,
         String ownerEmail
     );
+
+     OrderResponse assignDriver(
+            Long orderId,
+            Long driverId,
+            String ownerEmail
+    );
 }
 
