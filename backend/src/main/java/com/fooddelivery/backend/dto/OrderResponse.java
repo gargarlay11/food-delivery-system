@@ -12,6 +12,10 @@ public class OrderResponse {
     private Long orderId;
     private Long customerId;
     private Long restaurantId;
+
+    private Long driverId;
+    private String driverUsername;
+
     private OrderStatus status;
     private BigDecimal totalAmount;
     private LocalDateTime createdAt;
@@ -21,6 +25,8 @@ public class OrderResponse {
             Long orderId,
             Long customerId,
             Long restaurantId,
+            Long driverId,
+            String driverUsername,
             OrderStatus status,
             BigDecimal totalAmount,
             LocalDateTime createdAt,
@@ -29,6 +35,8 @@ public class OrderResponse {
         this.orderId = orderId;
         this.customerId = customerId;
         this.restaurantId = restaurantId;
+        this.driverId = driverId;
+        this.driverUsername = driverUsername;
         this.status = status;
         this.totalAmount = totalAmount;
         this.createdAt = createdAt;
@@ -45,6 +53,14 @@ public class OrderResponse {
 
     public Long getRestaurantId() {
         return restaurantId;
+    }
+
+    public Long getDriverId() {
+        return driverId;
+    }
+
+    public String getDriverUsername() {
+        return driverUsername;
     }
 
     public OrderStatus getStatus() {

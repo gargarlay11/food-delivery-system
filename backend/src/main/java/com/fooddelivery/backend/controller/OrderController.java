@@ -83,4 +83,23 @@ public class OrderController {
 
         return ResponseEntity.ok(response);
         }
+
+    @PatchMapping("/{orderId}/assign-driver/{driverId}")
+        public ResponseEntity<OrderResponse> assignDriver(
+        @PathVariable Long orderId,
+        @PathVariable Long driverId,
+        Authentication authentication
+        ) {
+
+        String ownerEmail = authentication.getName();
+
+        OrderResponse response = orderService.assignDriver(
+            orderId,
+            driverId,
+            ownerEmail
+        );
+
+        return ResponseEntity.ok(response);
+        }
+
 }
