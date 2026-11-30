@@ -1,7 +1,10 @@
+
 package com.fooddelivery.backend.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -10,66 +13,45 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import com.fooddelivery.backend.security.JwtAuthenticationFilter;
 
-import org.springframework.http.HttpMethod;
-
 @Configuration
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter
-            jwtAuthenticationFilter;
-
-    private final UserDetailsService
-            userDetailsService;
-
-    private final PasswordEncoder
-            passwordEncoder;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final UserDetailsService userDetailsService;
+    private final PasswordEncoder passwordEncoder;
 
     public SecurityConfig(
-            JwtAuthenticationFilter
-                jwtAuthenticationFilter,
-            UserDetailsService
-                userDetailsService,
-            PasswordEncoder
-                passwordEncoder
+            JwtAuthenticationFilter jwtAuthenticationFilter,
+            UserDetailsService userDetailsService,
+            PasswordEncoder passwordEncoder
     ) {
-        this.jwtAuthenticationFilter =
-                jwtAuthenticationFilter;
-
-        this.userDetailsService =
-                userDetailsService;
-
-        this.passwordEncoder =
-                passwordEncoder;
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.userDetailsService = userDetailsService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Bean
-    public DaoAuthenticationProvider
-    authenticationProvider() {
+    public DaoAuthenticationProvider authenticationProvider() {
 
         DaoAuthenticationProvider provider =
-                new DaoAuthenticationProvider(
-                    userDetailsService
-                );
+                new DaoAuthenticationProvider(userDetailsService);
 
-        provider.setPasswordEncoder(
-                passwordEncoder
-        );
+        provider.setPasswordEncoder(passwordEncoder);
 
         return provider;
     }
 
     @Bean
-    public AuthenticationManager
-    authenticationManager(
+    public AuthenticationManager authenticationManager(
             AuthenticationConfiguration configuration
     ) throws Exception {
 
-        return configuration
-                .getAuthenticationManager();
+        return configuration.getAuthenticationManager();
     }
 
     @Bean
@@ -78,81 +60,82 @@ public class SecurityConfig {
     ) throws Exception {
 
         http
-            .csrf(
-                csrf ->
-                    csrf.disable()
+            .csrf(csrf -> csrf.disable())
+
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS
+                )
             )
 
-            .sessionManagement(
-                session ->
-                    session.sessionCreationPolicy(
-                        SessionCreationPolicy.STATELESS
+            .exceptionHandling(exception ->
+                exception.authenticationEntryPoint(
+                    new HttpStatusEntryPoint(
+                        HttpStatus.UNAUTHORIZED
                     )
+                )
             )
 
-            .authenticationProvider(
-                authenticationProvider()
-            )
+            .authenticationProvider(authenticationProvider())
 
-            .authorizeHttpRequests(
-                authorize ->
-                    authorize
+            .authorizeHttpRequests(authorize ->
+                authorize
 
-                        .requestMatchers("/api/auth/**")
-                        .permitAll()
+                    .requestMatchers("/api/auth/**")
+                    .permitAll()
 
-                        .requestMatchers("/uploads/**")
-                        .permitAll()
+                    .requestMatchers("/uploads/**")
+                    .permitAll()
 
-                        .requestMatchers("/error")
-                        .permitAll()
+                    .requestMatchers("/error")
+                    .permitAll()
 
-                        .requestMatchers(
-                            org.springframework.http.HttpMethod.GET,
-                            "/api/restaurants/*/menu-items/**"
-                        )
-                        .hasAnyRole(
-                            "CUSTOMER",
-                            "RESTAURANT",
-                            "DRIVER",
-                            "ADMIN"
-                        )
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/restaurants/*/menu-items/**"
+                    )
+                    .hasAnyRole(
+                        "CUSTOMER",
+                        "RESTAURANT",
+                        "DRIVER",
+                        "ADMIN"
+                    )
 
-                        .requestMatchers(
-                            org.springframework.http.HttpMethod.POST,
-                            "/api/restaurants/*/menu-items/**"
-                        )
-                        .hasAnyRole(
-                            "RESTAURANT",
-                            "ADMIN"
-                        )
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/restaurants/*/menu-items/**"
+                    )
+                    .hasAnyRole("RESTAURANT", "ADMIN")
 
-                        .requestMatchers(
-                            org.springframework.http.HttpMethod.PUT,
-                            "/api/restaurants/*/menu-items/**"
-                        )
-                        .hasAnyRole(
-                            "RESTAURANT",
-                            "ADMIN"
-                        )
+                    .requestMatchers(
+                        HttpMethod.PUT,
+                        "/api/restaurants/*/menu-items/**"
+                    )
+                    .hasAnyRole("RESTAURANT", "ADMIN")
 
-                        .requestMatchers(
-                            org.springframework.http.HttpMethod.DELETE,
-                            "/api/restaurants/*/menu-items/**"
-                        )
-                        .hasAnyRole(
-                            "RESTAURANT",
-                            "ADMIN"
-                        )
+                    .requestMatchers(
+                        HttpMethod.DELETE,
+                        "/api/restaurants/*/menu-items/**"
+                    )
+                    .hasAnyRole("RESTAURANT", "ADMIN")
 
-                        .requestMatchers(
+                    .requestMatchers(
                         HttpMethod.POST,
                         "/api/restaurants"
-                        )
-                        .hasRole("RESTAURANT")
+                    )
+                    .hasRole("RESTAURANT")
 
-                        .anyRequest()
-                        .authenticated()
+                    .requestMatchers(
+                        HttpMethod.PATCH,
+                        "/api/orders/*/assign-driver/*"
+                    )
+                    .hasAnyRole("RESTAURANT", "ADMIN")
+
+                    .requestMatchers("/api/drivers/**")
+                    .hasRole("DRIVER")
+
+                    .anyRequest()
+                    .authenticated()
             )
 
             .addFilterBefore(
